@@ -17,7 +17,9 @@ export const user = pgTable("User", {
   password: varchar("password", { length: 64 }),
 });
 
-export const Providers = pgTable("Providers", {
+export type User = InferSelectModel<typeof user>;
+
+export const provider = pgTable("Providers", {
   id: uuid("id").primaryKey().notNull().defaultRandom(),
   userId: uuid("userId")
     .notNull()
@@ -36,7 +38,7 @@ export const Providers = pgTable("Providers", {
     .defaultNow(),
 });
 
-export type User = InferSelectModel<typeof user>;
+export type Provider = InferSelectModel<typeof providers>;
 
 export const chat = pgTable("Chat", {
   id: uuid("id").primaryKey().notNull().defaultRandom(),
