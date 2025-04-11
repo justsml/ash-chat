@@ -16,6 +16,24 @@ export const user = pgTable('User', {
   email: varchar('email', { length: 64 }).notNull(),
   password: varchar('password', { length: 64 }),
 });
+export const ai_providers = pgTable('ai_providers', {
+  id: uuid('id').primaryKey().notNull().defaultRandom(),
+  userId: uuid('userId')
+    .notNull()
+    .references(() => user.id),
+  name: text('name').notNull(),
+  providerType: varchar('providerType', {
+    enum: ['openai', 'anthropic', 'google'],
+  }).notNull(),
+  encryptedApiKey: text('encryptedApiKey').notNull(),
+  config: json('config'),
+  createdAt: timestamp('createdAt', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp('updatedAt', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 export type User = InferSelectModel<typeof user>;
 
