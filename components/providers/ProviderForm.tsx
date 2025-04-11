@@ -33,8 +33,8 @@ export function ProviderForm({ open, onOpenChange, provider, onSuccess }: Provid
 
     try {
       const endpoint = isEditing 
-        ? `/api/ai-providers/${provider.id}`
-        : '/api/ai-providers';
+        ? `/api/providers/${provider.id}`
+        : '/api/providers';
       
       const method = isEditing ? 'PUT' : 'POST';
 

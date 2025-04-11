@@ -19,11 +19,9 @@ export const user = pgTable("User", {
 
 export type User = InferSelectModel<typeof user>;
 
-export const provider = pgTable("Providers", {
+export const provider = pgTable("Provider", {
   id: uuid("id").primaryKey().notNull().defaultRandom(),
-  userId: uuid("userId")
-    .notNull()
-    .references(() => user.id),
+  userId: uuid("userId").notNull(),
   name: text("name").notNull(),
   providerType: varchar("providerType", {
     enum: ["openai", "anthropic", "google"],
@@ -38,7 +36,7 @@ export const provider = pgTable("Providers", {
     .defaultNow(),
 });
 
-export type Provider = InferSelectModel<typeof providers>;
+export type Provider = InferSelectModel<typeof provider>;
 
 export const chat = pgTable("Chat", {
   id: uuid("id").primaryKey().notNull().defaultRandom(),

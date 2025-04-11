@@ -1,8 +1,160 @@
 import { config } from "dotenv";
+import { and, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { provider, type Provider } from "../db/schema";
 
 config({
   path: ".env.local",
 });
+
+// biome-ignore lint: Forbidden non-null assertion.
+const client = postgres(process.env.POSTGRES_URL!);
+const db = drizzle(client);
+
+export async function listProviderConfigs(
+  userId: string
+): Promise<Array<Provider>> {
+  try {
+    return await db
+      .select()
+      .from(provider)
+      .where(eq(provider.userId, userId))
+      .orderBy(provider.createdAt);
+  } catch (error) {
+    console.error("Failed to list provider configs from database");
+    throw error;
+  }
+}
+
+export async function getProviderConfig(
+  userId: string,
+  id: string
+): Promise<Provider | undefined> {
+  try {
+    const [selectedProvider] = await db
+      .select()
+      .from(provider)
+      .where(and(eq(provider.id, id), eq(provider.userId, userId)));
+    return selectedProvider;
+  } catch (error) {
+    console.error("Failed to get provider config from database");
+    throw error;
+  }
+}
+
+export async function createProviderConfig(
+  userId: string,
+  data: {
+    name: string;
+    providerType: "openai" | "anthropic" | "google";
+    apiKey: string;
+    config?: any;
+  }
+) {
+  try {
+    // encrypt API key
+    const encryptedApiKey = await encryptData(data.apiKey);
+
+    const [newProvider] = await db
+      .insert(provider)
+      .values({
+        userId: randomUUID(),
+        name: data.name,
+        providerType: data.providerType,
+        encryptedApiKey,
+        config: data.config,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .returning();
+    return newProvider;
+  } catch (error) {
+    console.error("Failed to create provider config in database");
+    throw error;
+  }
+}
+
+export async function updateProviderConfig(
+  userId: string,
+  id: string,
+  data: Partial<{
+    name: string;
+    providerType: "openai" | "anthropic" | "google";
+    encryptedApiKey?: string;
+    apiKey?: string;
+    config: any;
+  }>
+) {
+  try {
+    // handle apiKey safely
+    const { apiKey, encryptedApiKey, ...rest } = data;
+    const providerData = {
+      ...rest,
+      ...(apiKey && { encryptedApiKey: await encryptData(apiKey) }),
+    };
+
+    const [updatedProvider] = await db
+      .update(provider)
+      .set({ ...providerData, updatedAt: new Date() })
+      .where(and(eq(provider.id, id), eq(provider.userId, userId)))
+      .returning();
+    return updatedProvider;
+  } catch (error) {
+    console.error("Failed to update provider config in database");
+    throw error;
+  }
+}
+
+export async function deleteProviderConfig(
+  userId: string,
+  id: string
+): Promise<boolean> {
+  try {
+    const result = await db
+      .delete(provider)
+      .where(and(eq(provider.id, id), eq(provider.userId, userId)));
+    return result.length > 0;
+  } catch (error) {
+    console.error("Failed to delete provider config from database");
+    throw error;
+  }
+}
+
+export async function cloneProviderConfig(
+  userId: string,
+  sourceId: string,
+  newName: string
+): Promise<Provider | undefined> {
+  try {
+    const [sourceProvider] = await db
+      .select()
+      .from(provider)
+      .where(and(eq(provider.id, sourceId), eq(provider.userId, userId)));
+
+    if (!sourceProvider) {
+      throw new Error("Source provider config not found");
+    }
+
+    const [newProvider] = await db
+      .insert(provider)
+      .values({
+        userId,
+        name: newName,
+        providerType: sourceProvider.providerType,
+        encryptedApiKey: sourceProvider.encryptedApiKey,
+        config: sourceProvider.config,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .returning();
+
+    return newProvider;
+  } catch (error) {
+    console.error("Failed to clone provider config in database");
+    throw error;
+  }
+}
 
 import {
   customProvider,
@@ -17,61 +169,8 @@ import {
   reasoningModel,
   titleModel,
 } from "./models.test";
-
-// Placeholder functions for provider config
-export async function listProviderConfigs(userId: string) {
-  // Implement logic to retrieve provider configurations for the user
-  console.log(`listProviderConfigs called for user: ${userId}`);
-  return []; // Replace with actual data
-}
-
-export async function getProviderConfig(userId: string, id: string) {
-  // Implement logic to retrieve a specific provider configuration
-  console.log(`getProviderConfig called for user: ${userId}, id: ${id}`);
-  return null; // Replace with actual data
-}
-
-export async function createProviderConfig(userId: string, data: any) {
-  // Implement logic to create a new provider configuration
-  console.log(
-    `createProviderConfig called for user: ${userId}, data: ${JSON.stringify(
-      data
-    )}`
-  );
-  return {}; // Replace with actual data
-}
-
-export async function updateProviderConfig(
-  userId: string,
-  id: string,
-  data: any
-) {
-  // Implement logic to update a provider configuration
-  console.log(
-    `updateProviderConfig called for user: ${userId}, id: ${id}, data: ${JSON.stringify(
-      data
-    )}`
-  );
-  return {}; // Replace with actual data
-}
-
-export async function deleteProviderConfig(userId: string, id: string) {
-  // Implement logic to delete a provider configuration
-  console.log(`deleteProviderConfig called for user: ${userId}, id: ${id}`);
-  return true; // Replace with actual data
-}
-
-export async function cloneProviderConfig(
-  userId: string,
-  sourceId: string,
-  newName: string
-) {
-  // Implement logic to clone a provider configuration
-  console.log(
-    `cloneProviderConfig called for user: ${userId}, sourceId: ${sourceId}, newName: ${newName}`
-  );
-  return {}; // Replace with actual data
-}
+import { encryptData } from "../cipher";
+import { randomUUID } from "crypto";
 
 export const myProvider = isTestEnvironment
   ? customProvider({

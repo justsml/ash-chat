@@ -1,0 +1,1 @@
+ALTER TABLE "Providers" RENAME TO "Provider";

@@ -24,7 +24,7 @@ export function ProviderList() {
 
   async function fetchProviders() {
     try {
-      const response = await fetch('/api/ai-providers', {
+      const response = await fetch('/api/providers', {
         headers: {
           'x-user-id': 'test-user' // TODO: Replace with actual user ID from auth system
         }
@@ -41,7 +41,7 @@ export function ProviderList() {
 
   async function handleDelete(provider: Provider) {
     try {
-      const response = await fetch(`/api/ai-providers/${provider.id}`, {
+      const response = await fetch(`/api/providers/${provider.id}`, {
         method: 'DELETE',
         headers: {
           'x-user-id': 'test-user' // TODO: Replace with actual user ID from auth system
@@ -57,7 +57,7 @@ export function ProviderList() {
 
   async function handleClone(provider: Provider, newName: string) {
     try {
-      const response = await fetch(`/api/ai-providers/${provider.id}/clone`, {
+      const response = await fetch(`/api/providers/${provider.id}/clone`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
