@@ -40,7 +40,10 @@ export function ProviderForm({ open, onOpenChange, provider, onSuccess }: Provid
 
       const response = await fetch(endpoint, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': 'test-user' // TODO: Replace with actual user ID from auth system
+        },
         body: JSON.stringify({
           ...formData,
           config: formData.config ? JSON.parse(formData.config) : undefined,

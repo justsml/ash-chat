@@ -24,7 +24,11 @@ export function ProviderList() {
 
   async function fetchProviders() {
     try {
-      const response = await fetch('/api/ai-providers');
+      const response = await fetch('/api/ai-providers', {
+        headers: {
+          'x-user-id': 'test-user' // TODO: Replace with actual user ID from auth system
+        }
+      });
       if (!response.ok) throw new Error('Failed to fetch providers');
       const data = await response.json();
       setProviders(data);
@@ -39,6 +43,9 @@ export function ProviderList() {
     try {
       const response = await fetch(`/api/ai-providers/${provider.id}`, {
         method: 'DELETE',
+        headers: {
+          'x-user-id': 'test-user' // TODO: Replace with actual user ID from auth system
+        }
       });
       if (!response.ok) throw new Error('Failed to delete provider');
       toast.success('Provider deleted successfully');
@@ -52,7 +59,10 @@ export function ProviderList() {
     try {
       const response = await fetch(`/api/ai-providers/${provider.id}/clone`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': 'test-user' // TODO: Replace with actual user ID from auth system
+        },
         body: JSON.stringify({ newName }),
       });
       if (!response.ok) throw new Error('Failed to clone provider');
