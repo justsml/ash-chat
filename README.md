@@ -54,6 +54,36 @@ You will need to use the environment variables [defined in `.env.example`](.env.
 2. Link local instance with Vercel and GitHub accounts (creates `.vercel` directory): `vercel link`
 3. Download your environment variables: `vercel env pull`
 
+### Optional: Run Postgres Docker
+
+```sh
+docker run \
+  --name postgres-temp \
+  -e POSTGRES_DB=postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -p 127.0.0.1:5432:5432 \
+  -v "./.pgdata:/var/lib/postgresql/data" \
+  -d postgres:17 \
+    postgres \
+    -c 'log_statement=all' \
+    -c 'max_connections=200' \
+    -c 'shared_buffers=64MB' \
+    -c 'effective_cache_size=256MB' \
+    -c 'work_mem=16MB' \
+    -c 'maintenance_work_mem=128MB' \
+    -c 'checkpoint_completion_target=0.7' \
+    -c 'wal_buffers=16MB' \
+    -c 'default_statistics_target=100' \
+    -c 'random_page_cost=1.1' \
+    -c 'effective_io_concurrency=200' \
+    -c 'max_worker_processes=8' \
+    -c 'max_parallel_workers_per_gather=4' \
+    -c 'max_parallel_workers=8' \
+    -c 'max_parallel_maintenance_workers=4' \
+    -c 'max_wal_size=1GB'
+```
+
 ```bash
 pnpm install
 pnpm dev
