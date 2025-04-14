@@ -59,7 +59,7 @@ export async function createProviderConfig(
     const [newProvider] = await db
       .insert(provider)
       .values({
-        userId: randomUUID(),
+        userId,
         name: data.name,
         providerType: data.providerType,
         encryptedApiKey,
