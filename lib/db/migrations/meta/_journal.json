@@ -43,6 +43,41 @@
       "when": 1741934630596,
       "tag": "0005_wooden_whistler",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1744363220308,
+      "tag": "0006_past_natasha_romanoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1744366413414,
+      "tag": "0007_chubby_whiplash",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1744366540787,
+      "tag": "0008_boring_proteus",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1744366630223,
+      "tag": "0009_tense_shaman",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1744366651753,
+      "tag": "0010_empty_phantom_reporter",
+      "breakpoints": true
     }
   ]
 }
